@@ -34,8 +34,9 @@ Servidores da página "FTP Servers for Demo" no Moodle:
 ```
 
 O ficheiro é guardado na diretoria atual com o nome do último componente
-do caminho. Em caso de erro, o programa termina com código 1 e não deixa
-ficheiros parciais.
+do caminho. Em caso de erro, o programa termina com código 1. Se o servidor
+recusar o pedido (ex.: 550), o programa não mexe em nenhum ficheiro local.
+Se a transferência falhar a meio, apaga o ficheiro incompleto.
 
 ## Estrutura
 

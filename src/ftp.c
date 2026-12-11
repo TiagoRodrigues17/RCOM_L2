@@ -252,6 +252,7 @@ int64_t ftp_retrieve(ftp_conn_t *c, int data_fd, const char *path,
     if (buf == NULL) {
         perror("malloc()");
         close(out);
+        unlink(out_path);
         close(data_fd);
         return -1;
     }
@@ -300,17 +301,22 @@ int64_t ftp_retrieve(ftp_conn_t *c, int data_fd, const char *path,
     free(buf);
     close(out);
     close(data_fd);
-    if (failed) return -1;
+    if (failed) {
+        unlink(out_path);         /* apaga o ficheiro incompleto criado acima */
+        return -1;
+    }
 
     /* Com a ligação de dados fechada, o servidor confirma com 226 (ou 250) */
     code = ftp_read_reply(c, NULL, 0);
     if (code != FTP_TRANSFER_COMPLETE && code != FTP_ACTION_OK) {
         fprintf(stderr, "Transferência não confirmada pelo servidor (código %d)\n", code);
+        unlink(out_path);
         return -1;
     }
     if (expected >= 0 && total != expected) {
         fprintf(stderr, "Tamanho recebido (%lld) diferente do esperado (%lld)\n",
                 (long long) total, (long long) expected);
+        unlink(out_path);
         return -1;
     }
 

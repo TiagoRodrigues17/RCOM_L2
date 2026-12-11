@@ -71,10 +71,8 @@ int main(int argc, char *argv[]) {
     if (data_fd < 0) goto end;
 
     printf("[7] Transferência de \"%s\" para \"%s\"\n", url.path, url.filename);
-    if (ftp_retrieve(&conn, data_fd, url.path, url.filename, size) < 0) {
-        unlink(url.filename);              /* apaga o ficheiro incompleto */
+    if (ftp_retrieve(&conn, data_fd, url.path, url.filename, size) < 0)
         goto end;
-    }
     printf("  Ficheiro guardado em ./%s\n", url.filename);
     status = EXIT_SUCCESS;
 
