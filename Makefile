@@ -1,4 +1,4 @@
-# RCOM - Lab 2, Parte 1: aplicação de download FTP
+# RCOM, Lab 2, Parte 1: aplicação de download FTP
 
 CC      = gcc
 CFLAGS  = -Wall -Wextra -O2 -std=gnu11 -D_FILE_OFFSET_BITS=64
@@ -14,7 +14,7 @@ all: $(TARGET)
 $(TARGET): $(SRCS) $(HDRS)
 	$(CC) $(CFLAGS) -o $@ $(SRCS)
 
-# Testes rápidos com servidores públicos 
+# Testes rápidos com servidores públicos
 run-anon: $(TARGET)
 	./$(TARGET) ftp://ftp.up.pt/pub/archlinux/archive/iso/arch-0.8-base-i686.iso
 

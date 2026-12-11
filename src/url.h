@@ -1,6 +1,5 @@
 /**
- * url.h - Parsing de URLs FTP segundo o RFC 1738
- *
+ * url.h: parsing de URLs FTP (RFC 1738)
  * Formato aceite:
  *     ftp://[<user>[:<password>]@]<host>[:<port>]/<url-path>
  */
@@ -21,8 +20,7 @@ typedef struct {
 
 /**
  * Faz o parsing de 'str' para 'url'.
- * Devolve 0 em caso de sucesso, -1 se o URL for inválido
- * (e escreve a razão em stderr).
+ * Devolve 0 em caso de sucesso, -1 se o URL for inválido (e escreve a razão em stderr).
  */
 int url_parse(const char *str, url_t *url);
 

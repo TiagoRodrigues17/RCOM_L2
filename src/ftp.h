@@ -1,5 +1,5 @@
 /**
- * ftp.h - Cliente FTP mínimo (RFC 959), modo passivo
+ * ftp.h: cliente FTP (RFC 959) em modo passivo
  */
 #ifndef FTP_H
 #define FTP_H
@@ -9,7 +9,7 @@
 
 #define FTP_LINE_MAX 1024
 
-/* Códigos de resposta FTP usados (RFC 959, secção 4.2) */
+/* Códigos de resposta FTP usados */
 #define FTP_DATA_ALREADY_OPEN 125
 #define FTP_FILE_STATUS_OK    150
 #define FTP_COMMAND_OK        200
@@ -22,7 +22,7 @@
 #define FTP_ACTION_OK         250
 #define FTP_NEED_PASSWORD     331
 
-/* Ligação de controlo, com buffer de leitura próprio */
+/* Ligação de controlo, com buffer de leitura */
 typedef struct {
     int  fd;
     char buf[4096];
@@ -47,8 +47,7 @@ int ftp_open(ftp_conn_t *c, const char *ip, int port);
 int ftp_read_reply(ftp_conn_t *c, char *last_line, size_t size);
 
 /** Envia um comando ("CMD arg\r\n") e lê a resposta. Devolve o código ou -1. */
-int ftp_command(ftp_conn_t *c, const char *cmd, const char *arg,
-                char *reply, size_t size);
+int ftp_command(ftp_conn_t *c, const char *cmd, const char *arg, char *reply, size_t size);
 
 /** Autenticação: USER e, se pedido (331), PASS. Devolve 0 se 230. */
 int ftp_login(ftp_conn_t *c, const char *user, const char *password);
@@ -63,8 +62,7 @@ int ftp_passive(ftp_conn_t *c, char *ip, size_t ip_size, int *port);
  * Pede o ficheiro (RETR) e copia a ligação de dados 'data_fd' para 'out_path'.
  * 'expected' é o tamanho esperado (ou -1). Devolve o nº de bytes recebidos ou -1.
  */
-int64_t ftp_retrieve(ftp_conn_t *c, int data_fd, const char *path,
-                     const char *out_path, int64_t expected);
+int64_t ftp_retrieve(ftp_conn_t *c, int data_fd, const char *path, const char *out_path, int64_t expected);
 
 /** Envia QUIT e fecha a ligação de controlo. */
 void ftp_close(ftp_conn_t *c);

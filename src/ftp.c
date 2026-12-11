@@ -1,9 +1,8 @@
 /**
- * ftp.c - Cliente FTP mínimo (RFC 959), modo passivo
- *
- * Usa duas ligações TCP:
- *   - controlo (porta 21): comandos e respostas em texto (USER, PASS, PASV, RETR, QUIT)
- *   - dados (porta indicada na resposta 227 ao PASV): conteúdo do ficheiro
+ * ftp.c: cliente FTP (RFC 959) em modo passivo.
+ * Usa duas ligações TCP: a de controlo (porta 21), com os comandos e as
+ * respostas em texto, e a de dados (porta dada pela resposta 227 ao PASV),
+ * por onde chega o ficheiro.
  */
 #include "ftp.h"
 
@@ -21,12 +20,8 @@
 #include <time.h>
 #include <unistd.h>
 
-#define SOCKET_TIMEOUT_S 30          /* evita bloquear para sempre num servidor mudo */
+#define SOCKET_TIMEOUT_S 30    /* não bloquear se o servidor deixar de responder */
 #define DATA_BUF_SIZE    (64 * 1024)
-
-/* ------------------------------------------------------------------ */
-/* DNS e TCP                                                          */
-/* ------------------------------------------------------------------ */
 
 int ftp_resolve(const char *host, char *ip, size_t ip_size) {
     struct hostent *h = gethostbyname(host);
@@ -69,11 +64,7 @@ int ftp_tcp_connect(const char *ip, int port) {
     return fd;
 }
 
-/* ------------------------------------------------------------------ */
-/* Ligação de controlo: leitura de linhas e de respostas               */
-/* ------------------------------------------------------------------ */
-
-/* Lê uma linha terminada em "\n" (remove "\r\n"). Devolve o tamanho ou -1. */
+/* Lê uma linha até ao "\n" e tira o "\r\n". Devolve o tamanho ou -1. */
 static int read_line(ftp_conn_t *c, char *line, size_t size) {
     size_t n = 0;
     for (;;) {
@@ -100,7 +91,6 @@ static int read_line(ftp_conn_t *c, char *line, size_t size) {
     return (int) n;
 }
 
-/* Verifica se a linha começa por 3 dígitos */
 static int has_code(const char *line) {
     return isdigit((unsigned char) line[0]) && isdigit((unsigned char) line[1]) &&
            isdigit((unsigned char) line[2]);
@@ -117,7 +107,7 @@ int ftp_read_reply(ftp_conn_t *c, char *last_line, size_t size) {
     }
     int code = (line[0] - '0') * 100 + (line[1] - '0') * 10 + (line[2] - '0');
 
-    /* Resposta multi-linha (RFC 959, secção 4.2): "xyz-" ... até "xyz " */
+    /* Resposta multi-linha (RFC 959, 4.2): começa em "xyz-" e acaba na linha "xyz " */
     if (line[3] == '-') {
         for (;;) {
             if (read_line(c, line, sizeof(line)) < 0) return -1;
@@ -142,7 +132,7 @@ int ftp_command(ftp_conn_t *c, const char *cmd, const char *arg,
         return -1;
     }
 
-    /* Não mostrar a password no terminal */
+    /* A password não aparece no output */
     if (strcmp(cmd, "PASS") == 0) printf("> PASS ********\n");
     else printf("> %.*s\n", len - 2, msg);
 
@@ -158,10 +148,6 @@ int ftp_command(ftp_conn_t *c, const char *cmd, const char *arg,
     }
     return ftp_read_reply(c, reply, size);
 }
-
-/* ------------------------------------------------------------------ */
-/* Operações FTP                                                       */
-/* ------------------------------------------------------------------ */
 
 int ftp_open(ftp_conn_t *c, const char *ip, int port) {
     memset(c, 0, sizeof(*c));
@@ -210,7 +196,7 @@ int ftp_passive(ftp_conn_t *c, char *ip, size_t ip_size, int *port) {
         return -1;
     }
 
-    /* "227 Entering Passive Mode (h1,h2,h3,h4,p1,p2)" — os parênteses são opcionais */
+    /* Formato: "227 Entering Passive Mode (h1,h2,h3,h4,p1,p2)". Há servidores sem parênteses. */
     const char *p = strchr(reply, '(');
     if (p != NULL) p++;
     else {
@@ -283,7 +269,7 @@ int64_t ftp_retrieve(ftp_conn_t *c, int data_fd, const char *path,
             failed = 1;
             break;
         }
-        if (r == 0) break;                            /* fim do ficheiro: servidor fecha */
+        if (r == 0) break;    /* EOF: o servidor fechou os dados */
 
         ssize_t written = 0;
         while (written < r) {
@@ -313,10 +299,10 @@ int64_t ftp_retrieve(ftp_conn_t *c, int data_fd, const char *path,
 
     free(buf);
     close(out);
-    close(data_fd);                                   /* fecha a ligação de dados */
+    close(data_fd);
     if (failed) return -1;
 
-    /* Depois de fechada a ligação de dados, o servidor confirma com 226 (ou 250) */
+    /* Com a ligação de dados fechada, o servidor confirma com 226 (ou 250) */
     code = ftp_read_reply(c, NULL, 0);
     if (code != FTP_TRANSFER_COMPLETE && code != FTP_ACTION_OK) {
         fprintf(stderr, "Transferência não confirmada pelo servidor (código %d)\n", code);

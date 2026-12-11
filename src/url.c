@@ -1,5 +1,5 @@
 /**
- * url.c - Parsing de URLs FTP segundo o RFC 1738
+ * url.c: parsing de URLs FTP (RFC 1738)
  *
  *     ftp://[<user>[:<password>]@]<host>[:<port>]/<url-path>
  *
@@ -131,10 +131,9 @@ int url_parse(const char *str, url_t *url) {
         url->port = (int) port;
     }
 
-    /* 5. Caminho e nome do ficheiro.
-     * O caminho é enviado ao servidor como absoluto ("/..."): assim
-     * ftp://rcom:rcom@host/var/ftp/pipe.txt pede /var/ftp/pipe.txt
-     * independentemente da diretoria inicial do utilizador. */
+    /* 5. Caminho e nome do ficheiro. O caminho vai para o servidor como
+     * absoluto: ftp://rcom:rcom@host/var/ftp/pipe.txt pede /var/ftp/pipe.txt,
+     * seja qual for a diretoria inicial do utilizador. */
     const char *path = slash;
     if (copy_decoded(url->path, sizeof(url->path), path, strlen(path)) < 0) {
         fprintf(stderr, "URL inválido: caminho mal formado\n");
